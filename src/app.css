@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+/* Import fonts */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+/* Theme customization using CSS variables (Tailwind v4 approach) */
+@theme {
+	--font-family-sans: 'Inter', system-ui, sans-serif;
+	--font-family-mono: 'JetBrains Mono', 'Fira Code', 'Menlo', monospace;
+
+	/* Terminal color palette */
+	--color-terminal-bg: #1a1b26;
+	--color-terminal-fg: #a9b1d6;
+	--color-terminal-green: #9ece6a;
+	--color-terminal-yellow: #e0af68;
+	--color-terminal-blue: #7aa2f7;
+	--color-terminal-magenta: #bb9af7;
+	--color-terminal-cyan: #7dcfff;
+	--color-terminal-red: #f7768e;
+}
+
+/* Base styles */
+html {
+	font-family: var(--font-family-sans);
+}
+
+body {
+	@apply bg-gray-900 text-gray-100 antialiased;
+}
+
+code, pre, kbd {
+	font-family: var(--font-family-mono);
+}
+
+/* Terminal component styles */
+.terminal-container {
+	@apply rounded-lg overflow-hidden border border-gray-700;
+	background-color: var(--color-terminal-bg);
+}
+
+.terminal-header {
+	@apply flex items-center gap-2 px-4 py-2 bg-gray-800 border-b border-gray-700;
+}
+
+.terminal-dot {
+	@apply w-3 h-3 rounded-full;
+}
+
+.lesson-panel {
+	@apply bg-gray-800 p-6 overflow-y-auto;
+}
+
+.lesson-step {
+	@apply mb-6 pb-6 border-b border-gray-700 last:border-0;
+}
+
+.command-hint {
+	@apply inline-block bg-gray-700 px-2 py-1 rounded text-sm;
+	font-family: var(--font-family-mono);
+	color: var(--color-terminal-cyan);
+}

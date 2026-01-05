@@ -1,0 +1,93 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import Terminal from '$lib/components/Terminal.svelte';
+	import LessonSidebar from '$lib/components/LessonSidebar.svelte';
+	import Navigation from '$lib/components/Navigation.svelte';
+	import { lessonStore, currentStep } from '$lib/stores/lesson';
+	import { getLesson, getAdjacentLessons } from '$lib/content/lessons';
+
+	interface Props {
+		data: {
+			moduleId: string;
+			lessonId: string;
+		};
+	}
+
+	let { data }: Props = $props();
+
+	const lesson = $derived(getLesson(data.moduleId, data.lessonId));
+	const adjacent = $derived(getAdjacentLessons(data.moduleId, data.lessonId));
+
+	let terminalComponent: Terminal;
+
+	function handleCommand(command: string) {
+		const step = $currentStep;
+		if (!step) return;
+
+		// Check if command matches expected (loose matching for MVP)
+		const expected = step.expectedCommand;
+		const matches = expected
+			? command.trim().toLowerCase().startsWith(expected.toLowerCase())
+			: true;
+
+		if (matches && step.simulatedOutput) {
+			// Write simulated output
+			for (const line of step.simulatedOutput) {
+				terminalComponent.writeOutput(line);
+			}
+
+			// Mark step as complete
+			lessonStore.completeStep();
+		} else {
+			// Command doesn't match - provide hint
+			terminalComponent.writeColored(
+				`Hint: Try "${step.commandHint}"`,
+				'yellow'
+			);
+		}
+	}
+
+	function navigateToLesson(targetLesson: typeof adjacent.prev) {
+		if (targetLesson) {
+			goto(`/learn/${targetLesson.module}/${targetLesson.id}`);
+		}
+	}
+</script>
+
+{#if lesson}
+	<div class="h-screen flex flex-col bg-gray-900">
+		<Navigation />
+
+		<!-- Main content: Little Schemer split layout -->
+		<div class="flex-1 flex min-h-0">
+			<!-- Left panel: Lesson guide -->
+			<div class="w-[400px] flex-shrink-0 border-r border-gray-700">
+				<LessonSidebar
+					{lesson}
+					hasPrevious={!!adjacent.prev}
+					hasNext={!!adjacent.next}
+					onPrevious={() => navigateToLesson(adjacent.prev)}
+					onNext={() => navigateToLesson(adjacent.next)}
+				/>
+			</div>
+
+			<!-- Right panel: Terminal -->
+			<div class="flex-1 flex flex-col min-w-0 p-4">
+				<Terminal
+					bind:this={terminalComponent}
+					title="jj-sandbox"
+					initialOutput={lesson.initialTerminalOutput ?? []}
+					onCommand={handleCommand}
+				/>
+			</div>
+		</div>
+	</div>
+{:else}
+	<div class="h-screen flex items-center justify-center bg-gray-900">
+		<div class="text-center">
+			<h1 class="text-2xl font-bold text-white mb-2">Lesson not found</h1>
+			<p class="text-gray-400 mb-4">The requested lesson could not be found.</p>
+			<a href="/" class="text-terminal-cyan hover:underline">Return home</a>
+		</div>
+	</div>
+{/if}
