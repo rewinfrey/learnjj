@@ -24,26 +24,22 @@
 		const step = $currentStep;
 		if (!step) return;
 
-		// Check if command matches expected (loose matching for MVP)
-		const expected = step.expectedCommand;
-		const matches = expected
-			? command.trim().toLowerCase().startsWith(expected.toLowerCase())
-			: true;
+		const trimmed = command.trim().toLowerCase();
+		const expected = step.expectedCommand?.toLowerCase() ?? '';
 
-		if (matches && step.simulatedOutput) {
-			// Write simulated output
+		// Simple validation: command must start with the expected command
+		// e.g., "jj --version" matches expected "jj --version"
+		// e.g., "jj git init ." matches expected "jj git init"
+		// e.g., "jj" does NOT match "jj --version"
+		const isMatch = !expected || trimmed.startsWith(expected);
+
+		if (trimmed && isMatch && step.simulatedOutput) {
 			for (const line of step.simulatedOutput) {
 				terminalComponent.writeOutput(line);
 			}
-
-			// Mark step as complete
 			lessonStore.completeStep();
-		} else {
-			// Command doesn't match - provide hint
-			terminalComponent.writeColored(
-				`Hint: Try "${step.commandHint}"`,
-				'yellow'
-			);
+		} else if (trimmed) {
+			terminalComponent.writeColored(`Try: ${step.commandHint}`, 'yellow');
 		}
 	}
 

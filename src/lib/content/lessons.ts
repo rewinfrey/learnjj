@@ -72,7 +72,7 @@ export const foundationsModule: Module = {
 					expectedCommand: 'jj git init',
 					simulatedOutput: [
 						'Initialized repo in "."',
-						'Done importing changes from the underlying Git repo.'
+						'Hint: Running `git clean -xdf` will remove `.jj/`!'
 					],
 					explanation:
 						'We used `jj git init` to create a Git-compatible repository. This means you can use jj while still pushing to GitHub!'
@@ -180,7 +180,7 @@ export const foundationsModule: Module = {
 					expectedCommand: 'jj git init',
 					simulatedOutput: [
 						'Initialized repo in "."',
-						'Done importing changes from the underlying Git repo.'
+						'Hint: Running `git clean -xdf` will remove `.jj/`!'
 					],
 					explanation:
 						'`jj git init` creates a repo that stores its data in Git format. This means you can interact with GitHub, GitLab, or any Git server. There\'s also `jj init` for native jj repos, but Git-backed repos are more practical for now.'
